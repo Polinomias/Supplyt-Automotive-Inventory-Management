@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Bases de datos locales (SQLite)
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

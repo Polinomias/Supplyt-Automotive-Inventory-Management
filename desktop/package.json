@@ -1,0 +1,25 @@
+{
+  "name": "supply-inventario-desktop",
+  "productName": "Supply Inventario",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio de Supply (envoltorio Electron sobre el build web).",
+  "author": "Supply",
+  "main": "main.cjs",
+  "scripts": {
+    "render": "node scripts/prepare.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "manual": "electron scripts/make-manual.cjs",
+    "start": "npm run render && electron .",
+    "smoke": "npm run render && node scripts/smoke.mjs",
+    "exe": "npm run render && electron-builder --win portable",
+    "exe:folder": "npm run render && node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^44.7.2",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.5"
+  }
+}

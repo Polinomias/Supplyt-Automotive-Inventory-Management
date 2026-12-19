@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Supply — Manual del programa</title>
+<style>
+  :root{
+    --sky:#0284c7; --sky2:#0ea5e9; --sky-bg:#f0f9ff; --sky-ink:#0c4a6e;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); font-size:10.5pt; line-height:1.55;
+  }
+  h1,h2,h3,h4{ margin:0; }
+  p{ margin:0 0 8px; }
+  a{ color:var(--sky); text-decoration:none; }
+  .muted{ color:var(--muted); }
+  .small{ font-size:9pt; }
+  code{ font-family:"Cascadia Code",Consolas,ui-monospace,monospace; font-size:9.3pt; background:#f1f5f9; padding:1px 5px; border-radius:4px; color:#334155; }
+  pre{ font-family:"Cascadia Code",Consolas,ui-monospace,monospace; font-size:8.8pt; line-height:1.45; background:#0f172a; color:#e2e8f0; padding:10px 13px; border-radius:9px; white-space:pre-wrap; word-break:break-word; margin:8px 0 12px; }
+  pre.diagram{ background:#f8fafc; color:#0f172a; border:1px solid var(--line); }
+
+  /* Portada */
+  .cover{ page-break-after:always; padding-top:22mm; }
+  .cover .card{ border-radius:22px; background:linear-gradient(135deg,#0369a1 0%,#0284c7 45%,#0ea5e9 100%); color:#fff; padding:40px 36px 34px; }
+  .cover .kicker{ text-transform:uppercase; letter-spacing:.2em; font-size:9pt; font-weight:800; color:#bae6fd; }
+  .cover h1{ font-size:52pt; font-weight:800; letter-spacing:-.02em; margin:8px 0 0; line-height:1; }
+  .cover .sub{ font-size:15pt; font-weight:600; color:#e0f2fe; margin-top:8px; }
+  .cover .lead{ font-size:11pt; color:#e0f2fe; margin-top:16px; max-width:120mm; }
+  .cover .rule{ height:2px; background:rgba(255,255,255,.35); margin:24px 0 18px; }
+  .cover .meta{ display:flex; flex-wrap:wrap; gap:10px 26px; font-size:9.5pt; color:#e0f2fe; }
+  .cover .meta b{ display:block; color:#fff; font-size:10.5pt; }
+  .cover .foot{ margin-top:26px; font-size:9pt; color:#bae6fd; }
+
+  /* Secciones */
+  .section{ page-break-before:always; }
+  h2.sec{ font-size:17.5pt; font-weight:800; letter-spacing:-.01em; padding-bottom:7px; border-bottom:3px solid var(--sky2); margin-bottom:12px; }
+  h2.sec .num{ color:var(--sky); margin-right:8px; }
+  h3{ font-size:12.5pt; font-weight:700; margin:16px 0 4px; color:#075985; }
+  h4{ font-size:10.8pt; font-weight:700; margin:12px 0 3px; }
+  ul,ol{ margin:6px 0 10px; padding-left:20px; }
+  li{ margin-bottom:3px; }
+
+  /* Tablas */
+  table{ width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:9.7pt; }
+  th,td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th{ background:var(--sky-bg); font-weight:700; color:var(--sky-ink); }
+  tbody tr:nth-child(even){ background:var(--soft); }
+  tr{ page-break-inside:avoid; }
+  td.c,th.c{ text-align:center; }
+  .yes{ color:#059669; font-weight:800; }
+  .no{ color:#cbd5e1; font-weight:700; }
+
+  /* Avisos */
+  .note,.warn,.tip{ border-radius:9px; padding:9px 13px; margin:10px 0; font-size:9.8pt; border-left:4px solid; }
+  .note{ background:#f0f9ff; border-color:var(--sky2); }
+  .warn{ background:#fffbeb; border-color:#f59e0b; }
+  .tip{ background:#ecfdf5; border-color:#10b981; }
+  .note b,.warn b,.tip b{ text-transform:uppercase; letter-spacing:.07em; font-size:8pt; display:block; margin-bottom:2px; }
+  .note b{ color:#0369a1; } .warn b{ color:#b45309; } .tip b{ color:#047857; }
+
+  /* Índice */
+  .toc{ columns:2; column-gap:26px; }
+  .toc a{ display:block; padding:5px 0; border-bottom:1px dashed var(--line); font-weight:600; color:var(--ink); break-inside:avoid; }
+  .toc a .n{ color:var(--sky); font-weight:800; margin-right:7px; }
+  .pill{ display:inline-block; font-size:8pt; font-weight:700; text-transform:uppercase; letter-spacing:.06em; background:var(--sky-bg); color:var(--sky-ink); border:1px solid #bae6fd; border-radius:999px; padding:1px 8px; }
+  .kv{ font-size:9.8pt; }
+
+  /* Figura (diagrama) */
+  .figure{ margin:12px 0 16px; text-align:center; }
+  .figure .erfig{ border:1px solid var(--line); border-radius:10px; padding:8px; background:#fff; overflow:hidden; }
+  .figure .erfig svg{ display:block; width:100% !important; max-width:100% !important; height:auto !important; margin:0 auto; }
+  .figure figcaption{ margin-top:6px; font-size:8.8pt; color:var(--muted); }
+  .end{ margin-top:18px; padding-top:10px; border-top:1px solid var(--line); font-size:8.8pt; color:var(--muted); text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PORTADA ===================== -->
+<section class="cover">
+  <div class="card">
+    <p class="kicker">Documentación del producto</p>
+    <h1>Supply</h1>
+    <p class="sub">Sistema de Inventario y Ventas para Repuestos Automotrices</p>
+    <p class="lead">Manual explicativo: para qué sirve el programa, cómo se usa cada sección y cuáles son sus detalles técnicos (lenguajes, frameworks y APIs).</p>
+    <div class="rule"></div>
+    <div class="meta">
+      <div><b>Versión</b>1.0.0</div>
+      <div><b>Plataforma</b>Windows (escritorio) y Web</div>
+      <div><b>Fecha</b>16 de octubre de 2026</div>
+      <div><b>Autor</b>Proyecto Trayecto 3</div>
+    </div>
+    <p class="foot">Aplicación de escritorio portable (un solo archivo .exe) · Interfaz React · Backend REST documentado</p>
+  </div>
+</section>
+
+<!-- ===================== ÍNDICE ===================== -->
+<section class="section">
+  <h2 class="sec">Índice</h2>
+  <div class="toc">
+    <a href="#s1"><span class="n">1</span>¿Qué es Supply?</a>
+    <a href="#s2"><span class="n">2</span>Primeros pasos</a>
+    <a href="#s3"><span class="n">3</span>Roles y permisos</a>
+    <a href="#s4"><span class="n">4</span>Guía de uso, pantalla por pantalla</a>
+    <a href="#s5"><span class="n">5</span>Notificaciones, exportación e impresión</a>
+    <a href="#s6"><span class="n">6</span>Modo explicativo (demostración)</a>
+    <a href="#s7"><span class="n">7</span>Detalles técnicos</a>
+    <a href="#s8"><span class="n">8</span>Diseño de la base de datos</a>
+    <a href="#s9"><span class="n">9</span>Compilar, ejecutar y probar</a>
+    <a href="#s10"><span class="n">10</span>Preguntas frecuentes</a>
+    <a href="#s11"><span class="n">11</span>Glosario</a>
+  </div>
+  <div class="note" style="margin-top:18px">
+    <b>Cómo leer este manual</b>
+    Las secciones 1 a 6 están escritas para cualquier usuario del sistema. La sección 7 en adelante es técnica (para quien desarrolla o da mantenimiento). Los recuadros azules son notas, los amarillos advertencias y los verdes recomendaciones.
+  </div>
+</section>
+
+<!-- ===================== 1. QUÉ ES ===================== -->
+<section class="section" id="s1">
+  <h2 class="sec"><span class="num">1</span>¿Qué es Supply?</h2>
+  <p><b>Supply</b> es un sistema de gestión para comercios y talleres de <b>repuestos automotrices</b>. Reúne en un solo lugar el control de inventario, las ventas, los clientes, las sucursales y las finanzas, con una interfaz pensada para el trabajo diario de mostrador y almacén.</p>
+
+  <h3>1.1 ¿Para quién es?</h3>
+  <ul>
+    <li><b>Administrador (dueño):</b> visión completa del negocio, ganancias, análisis, configuración e <b>historial de inventario</b>.</li>
+    <li><b>Almacenistas:</b> alta de repuestos, control de existencias y proveedores.</li>
+    <li><b>Vendedores:</b> registro rápido de ventas y consulta del catálogo y del historial.</li>
+  </ul>
+
+  <h3>1.2 ¿Qué puedes hacer con él?</h3>
+  <ul>
+    <li>Organizar un <b>catálogo de repuestos</b> por marca y modelo de vehículo, con compatibilidad y precios.</li>
+    <li>Controlar el <b>stock</b> con estados (disponible, stock bajo, agotado) y alertas automáticas.</li>
+    <li><b>Registrar ventas</b> con impuestos (IVA), descuentos, métodos de pago, moneda y tasa de cambio.</li>
+    <li>Analizar <b>ganancias y ventas</b> con gráficos y comparativas por periodo.</li>
+    <li>Administrar <b>varias sucursales</b>, proveedores, impuestos y métodos de pago.</li>
+    <li>Gestionar <b>usuarios con roles y permisos</b> diferenciados.</li>
+    <li><b>Exportar a PDF</b> e imprimir los reportes e historiales.</li>
+  </ul>
+
+  <h3>1.3 Cómo se entrega</h3>
+  <ul>
+    <li><b>Aplicación de escritorio para Windows:</b> un único archivo <code>Supply-Inventario-1.0.0.exe</code> <span class="pill">portable</span> — no requiere instalación; se ejecuta con doble clic.</li>
+    <li><b>Versión web:</b> la misma interfaz puede abrirse en el navegador (útil para demostraciones y desarrollo).</li>
+  </ul>
+
+  <div class="note">
+    <b>Estado actual del producto</b>
+    La interfaz funciona de forma <b>autónoma</b>: guarda toda la información en el propio equipo del usuario (almacenamiento local integrado), por lo que <b>no necesita internet ni un servidor</b> para operar. El <b>servidor/API REST</b> ya está desarrollado y documentado (ver sección 7), pero todavía <b>no está conectado</b> a la interfaz; esa conexión es el siguiente paso natural del proyecto.
+  </div>
+</section>
+
+<!-- ===================== 2. PRIMEROS PASOS ===================== -->
+<section class="section" id="s2">
+  <h2 class="sec"><span class="num">2</span>Primeros pasos</h2>
+
+  <h3>2.1 Abrir el programa</h3>
+  <p>Haz doble clic en <code>Supply-Inventario-1.0.0.exe</code>. Al ser <b>portable</b>, no hay que instalar nada: el programa se descomprime temporalmente y abre. La primera vez puede tardar unos segundos.</p>
+  <div class="tip"><b>Recomendación</b>Guarda el archivo en una carpeta estable (por ejemplo, el Escritorio) y crea un acceso directo para abrirlo más rápido.</div>
+
+  <h3>2.2 Iniciar sesión</h3>
+  <p>Al abrir aparece la pantalla de <b>inicio de sesión</b>. Detrás del formulario corre el <b>video corporativo de la empresa en un bucle y sin sonido</b>, con el logo de Supply y el formulario al frente. El video se mantiene siempre visible y reproduciéndose: también cuando se cierra sesión desde un perfil y se vuelve al inicio de sesión, y si el sistema lo pausa o falla una carga puntual se reanuda solo. Se entra con correo electrónico y contraseña. El sistema trae cargada una cuenta de administrador inicial:</p>
+  <table>
+    <thead><tr><th>Correo</th><th>Contraseña</th><th>Rol</th></tr></thead>
+    <tbody><tr><td><code>admin@supply.com</code></td><td><code>supply2025</code></td><td>Administrador</td></tr></tbody>
+  </table>
+  <div class="warn"><b>Importante</b>Cambia la contraseña del administrador en cuanto empieces a usar el sistema en producción (Configuración → Usuarios y roles). La opción "Recordarme" del formulario es solo visual y no cambia el comportamiento de la sesión.</div>
+
+  <h3>2.3 La sesión se cierra al salir</h3>
+  <p>Por seguridad, <b>al cerrar el programa se cierra la sesión automáticamente</b>. La próxima vez que lo abras volverá a pedir usuario y contraseña. Tus datos (inventario, ventas, etc.) sí se conservan.</p>
+
+  <h3>2.4 Con qué datos empiezas</h3>
+  <p>El sistema arranca <b>vacío</b> para que cargues tu información real: no hay productos, ventas ni clientes de ejemplo. Lo único precargado son las <b>marcas y modelos de vehículos</b> más comunes (Toyota, Chevrolet, Ford, etc.), con sus logotipos, para que puedas asociar repuestos.</p>
+  <div class="note"><b>Dónde se guarda</b>Toda la información se almacena localmente en el equipo. En Windows vive en <code>%APPDATA%\Supply Inventario\Local Storage</code>. Ver sección 7.7 para el detalle.</div>
+</section>
+
+<!-- ===================== 3. ROLES ===================== -->
+<section class="section" id="s3">
+  <h2 class="sec"><span class="num">3</span>Roles y permisos</h2>
+  <p>El sistema maneja <b>tres roles</b>, pero el de <b>Administrador es exclusivo de la cuenta principal</b> (<code>admin@supply.com</code>): no se puede asignar a nadie más. Los demás usuarios se crean como <b>Vendedor</b> o <b>Almacenista</b>. Cada uno ve únicamente lo que necesita: el menú lateral, los botones y las secciones de Configuración se muestran u ocultan según el rol. Si alguien intenta entrar a una sección sin permiso, aparece un aviso en lugar del contenido. Además, cuando un almacenista <b>modifica información ya registrada</b> (editar, ajustar o eliminar), el sistema le pide la <b>contraseña del administrador</b> (ver 3.2).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rol</th>
+        <th class="c">Ver catálogo</th>
+        <th class="c">Gestionar inventario</th>
+        <th class="c">Vender</th>
+        <th class="c">Finanzas</th>
+        <th class="c">Configurar</th>
+        <th class="c">Historial de inventario</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Administrador</b> <span class="small muted">(solo la cuenta principal)</span></td><td class="c yes">✔</td><td class="c yes">✔</td><td class="c yes">✔</td><td class="c yes">✔</td><td class="c yes">✔</td><td class="c yes">✔</td></tr>
+      <tr><td><b>Almacenista</b></td><td class="c yes">✔</td><td class="c yes">✔</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
+      <tr><td><b>Vendedor</b></td><td class="c yes">✔</td><td class="c no">—</td><td class="c yes">✔</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.1 Qué significa cada capacidad</h3>
+  <table>
+    <thead><tr><th>Capacidad</th><th>Qué permite</th></tr></thead>
+    <tbody>
+      <tr><td>Ver catálogo</td><td>Consultar Repuestos e Inventario (solo lectura si no puede gestionar).</td></tr>
+      <tr><td>Gestionar inventario</td><td>Agregar, editar, duplicar y eliminar repuestos, ajustar existencias y administrar Proveedores. Para el almacenista, editar, ajustar o eliminar exige la contraseña del administrador (ver 3.2); agregar y duplicar quedan libres.</td></tr>
+      <tr><td>Vender</td><td>Registrar ventas y consultar el historial.</td></tr>
+      <tr><td>Finanzas</td><td>Ver Ganancias, Análisis de ventas, Impuestos y Métodos de pago.</td></tr>
+      <tr><td>Configurar</td><td>Sucursales, datos de la empresa, usuarios y roles, y el resto de Configuración.</td></tr>
+      <tr><td>Historial de inventario</td><td>Consultar la página <b>Historial de inventario</b> (quién agregó, editó, duplicó, eliminó o ajustó cada repuesto y las descargas por ventas) y ver la marca «Agregado por» en el catálogo y el inventario. Solo la cuenta administradora.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>Páginas visibles por rol</b>
+    <b>Administrador:</b> todas, incluido el Historial de inventario. &nbsp;·&nbsp; <b>Almacenista:</b> Panel, Repuestos, Inventario, Proveedores y Configuración (solo su perfil). &nbsp;·&nbsp; <b>Vendedor:</b> Panel, Repuestos, Inventario (lectura), Ventas y Configuración (solo su perfil).
+  </div>
+  <div class="tip"><b>Buena práctica</b>El rol Administrador no se asigna: es exclusivo de la cuenta principal <code>admin@supply.com</code>. Al crear o editar usuarios solo se puede elegir Vendedor o Almacenista, y nadie puede cambiarse su propio rol.</div>
+
+  <h3>3.2 Verificación del administrador para modificar lo ya registrado</h3>
+  <p><b>Crear es libre</b>: agregar un repuesto, duplicarlo o dar de alta marcas y modelos no pide nada extra. Pero <b>modificar información existente</b> — editar un repuesto, ajustar su stock, eliminarlo, o editar/eliminar una marca del catálogo — le pide al <b>almacenista</b> la <b>contraseña del administrador</b> en un diálogo que aparece encima del que ya tenía abierto.</p>
+  <ul>
+    <li>Se pide <b>solo la contraseña</b>: la cuenta administradora es única, no hace falta elegir usuario.</li>
+    <li>Se pide <b>cada vez</b>: no se recuerda entre acciones; cada cambio se autoriza por separado.</li>
+    <li>Si la clave es incorrecta, el diálogo avisa y permanece abierto para reintentar; el dato no se toca.</li>
+    <li>Al <b>cancelar</b>, el diálogo se cierra y la ventana original (de edición, ajuste o borrado) queda abierta con sus datos intactos.</li>
+    <li>El administrador conectado no vuelve a pedir su propia contraseña: sus cambios se aplican directo.</li>
+    <li>Cada cambio autorizado queda en el <b>Historial de inventario</b> a nombre del almacenista, marcado como «verificado por el administrador».</li>
+  </ul>
+</section>
+
+<!-- ===================== 4. GUÍA DE USO ===================== -->
+<section class="section" id="s4">
+  <h2 class="sec"><span class="num">4</span>Guía de uso, pantalla por pantalla</h2>
+  <p>El menú lateral está agrupado en cinco bloques: <b>Gestión global</b>, <b>Catálogos</b>, <b>Operaciones</b>, <b>Finanzas</b> y <b>Sistema</b>. A continuación, qué hace cada pantalla.</p>
+
+  <h3>4.1 Gestión global</h3>
+  <h4>Dashboard global</h4>
+  <p>Es la pantalla de bienvenida. Muestra un resumen del negocio: ventas de hoy y del mes, alertas de stock y accesos rápidos a las tareas frecuentes. Los indicadores y atajos se adaptan a tu rol (por ejemplo, un vendedor no ve accesos a finanzas).</p>
+
+  <h4>Sucursales</h4>
+  <p>Administra los locales del negocio: nombre, dirección, encargado y teléfono. Desde aquí se da de alta o se edita cada sucursal. <span class="small muted">(Requiere permiso de configuración.)</span></p>
+
+  <h3>4.2 Catálogos</h3>
+  <h4>Repuestos</h4>
+  <p>Es el <b>catálogo de productos</b> organizado por marca y modelo de vehículo. Permite crear repuestos con su marca, categoría, compatibilidad, año, precio de costo y de venta, y una imagen o logotipo (por enlace o archivo).</p>
+  <ul>
+    <li><b>Filtro rápido</b> por texto, por estado de stock (disponible, bajo, agotado) y por categoría, además de enlaces rápidos por marca.</li>
+    <li>Vista por marca → modelo → repuestos compatibles.</li>
+    <li>Acciones por fila (menú de tres puntos): editar, duplicar, eliminar.</li>
+    <li>Editar o eliminar una <b>marca existente</b> pide la contraseña del administrador al almacenista (ver 3.2); agregar marcas y modelos queda libre.</li>
+  </ul>
+
+  <h4>Inventario</h4>
+  <p>Es el <b>control de existencias</b>. Aquí se da de alta, se edita, se duplica y se elimina cada producto, y se ajustan las cantidades en existencia.</p>
+  <ul>
+    <li>Cada producto tiene un <b>estado</b>: <span class="pill">Disponible</span> <span class="pill">Stock bajo</span> <span class="pill">Agotado</span>.</li>
+    <li>El <b>umbral de stock bajo</b> es configurable (por defecto, 10 unidades o menos).</li>
+    <li>El administrador ve además la marca <b>«Agregado por …»</b> con el usuario y la fecha de alta de cada repuesto.</li>
+    <li>Para el almacenista, <b>editar, ajustar o eliminar</b> un repuesto existente pide la contraseña del administrador (ver 3.2); agregar y duplicar quedan libres.</li>
+    <li>Todos los movimientos y cambios se reflejan al instante en el resto del sistema.</li>
+  </ul>
+
+  <h4>Historial de inventario</h4>
+  <p>Página <b>exclusiva del administrador</b>: el registro de todo lo que ocurre con las existencias. Cada alta, edición, duplicado, eliminación, ajuste de stock y descarga por venta queda anotada con <b>quién la hizo, cuándo y sobre qué repuesto</b>.</p>
+  <ul>
+    <li>Tarjetas de resumen: total de eventos, usuarios con actividad, repuestos involucrados y última actividad.</li>
+    <li>Tabla con <b>búsqueda</b> (repuesto, usuario o detalle) y <b>filtros</b> por tipo de acción y por usuario.</li>
+    <li>Cada fila muestra la fecha y hora, el usuario, el tipo de acción con su etiqueta de color y el detalle (cantidades, variación, venta de origen).</li>
+    <li>Los cambios hechos por otros roles con autorización aparecen marcados como «verificado por el administrador», conservando el nombre de quien los hizo.</li>
+    <li>Se conservan los <b>últimos 500 movimientos</b>; la marca «Agregado por» de los repuestos también es privada del administrador.</li>
+  </ul>
+
+  <h4>Proveedores</h4>
+  <p>Directorio de proveedores: nombre, contacto, teléfono y las categorías que surten. Sirve para saber a quién pedir cada tipo de repuesto.</p>
+
+  <h3>4.3 Operaciones</h3>
+  <h4>Ventas</h4>
+  <p>Pantalla para <b>registrar una venta</b> y consultar el historial.</p>
+  <ol>
+    <li>Se elige el cliente y la sucursal.</li>
+    <li>Se agregan repuestos al carrito. <b>No se puede vender más cantidad de la que hay en existencia</b>: el botón de aumentar se bloquea al llegar al límite.</li>
+    <li>Se aplican descuentos, se calcula el <b>IVA</b> y se elige el <b>método de pago</b>, la moneda y la tasa de cambio.</li>
+    <li>Se confirma la venta; el stock se descuenta automáticamente y la operación queda en el historial.</li>
+  </ol>
+  <p>El historial permite buscar y filtrar, y exportar el comprobante o el listado.</p>
+
+  <h3>4.4 Finanzas</h3>
+  <h4>Ganancias</h4>
+  <p>Indicadores de <b>ingresos y margen</b>. Incluye un gráfico de <b>evolución de ingresos de los últimos 7 días</b>, comparado con la semana anterior, calculado con las ventas reales.</p>
+
+  <h4>Análisis de ventas</h4>
+  <p>Permite analizar el desempeño: series de ventas por periodo (esta semana, últimos 30 días), <b>distribución por categoría</b> y <b>productos más vendidos</b>. El selector de periodo actualiza los gráficos al instante.</p>
+
+  <h4>Impuestos</h4>
+  <p>Administra los impuestos aplicables (por ejemplo, IVA del 16 %). Estos valores se usan al registrar ventas y en los reportes.</p>
+
+  <h4>Métodos de pago</h4>
+  <p>Formas de pago disponibles (efectivo, transferencia, Pago Móvil, Zelle, etc.), su moneda y su estado. La <b>tasa de cambio</b> ya no se escribe a mano: al entrar se consulta automáticamente la <b>tasa oficial del Banco Central de Venezuela</b> y se muestra un aviso indicando el día de la tasa y cuándo se actualizó (por ejemplo, «Tasa de hoy (24 de noviembre de 2026) del BCV, actualizada hoy a las 5:46 p. m.»). Si el BCV aún no publicó la del día, se usa la última vigente y el aviso lo explica. El botón <b>Actualizar</b> vuelve a consultar; si no hay internet se mantiene la última tasa guardada y se indica que no se pudo actualizar.</p>
+  <p>Debajo aparece la <b>calculadora USD → Bolívares</b>: escribe un monto en dólares (o usa los botones rápidos de $1, $10, $50 y $100) y verás el equivalente en bolívares con la tasa BCV vigente, junto con la operación realizada.</p>
+
+  <h3>4.5 Sistema</h3>
+  <h4>Manual de usuario</h4>
+  <p>En el grupo <b>Sistema</b> de la barra lateral, el administrador encuentra el botón <b>Manual de usuario</b> (con la insignia <b>PDF</b>). Al pulsarlo se abre el manual completo de la aplicación con el visor de PDF del sistema (por ejemplo, Microsoft Edge), desde donde se puede leer sin internet, cambiar el zoom, imprimirlo o guardar una copia. Este botón es exclusivo de la cuenta administradora, que es la encargada de explicar el sistema a los demás usuarios.</p>
+  <h4>Configuración</h4>
+  <p>El centro de ajustes, con secciones que se muestran según el rol (solo "Mi perfil" es visible para todos):</p>
+  <table>
+    <thead><tr><th>Sección</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mi perfil</b></td><td>Nombre y correo del usuario conectado. El rol lo asigna un administrador.</td></tr>
+      <tr><td><b>General</b></td><td>Idioma (por ahora solo Español; English y Português "próximamente"), moneda principal y la opción de <b>restablecer datos</b>.</td></tr>
+      <tr><td><b>Empresa</b></td><td>Nombre, RIF, dirección y datos de contacto. Aparecen en reportes y documentos.</td></tr>
+      <tr><td><b>Usuarios y roles</b></td><td>Crear, editar y eliminar usuarios, asignar rol y consultar la tabla de permisos.</td></tr>
+      <tr><td><b>Inventario</b></td><td>Umbral de stock bajo, activación de alertas y redondeo de precios.</td></tr>
+      <tr><td><b>Ventas</b></td><td>IVA por defecto, moneda, método de pago por defecto y numeración de folios.</td></tr>
+      <tr><td><b>Modo explicativo</b></td><td>Demostración con datos de ejemplo (ver sección 6). Solo administradores.</td></tr>
+    </tbody>
+  </table>
+  <div class="warn"><b>Restablecer datos</b>Borra toda la información guardada y deja el sistema como nuevo. Solamente elimina los datos del propio programa; no toca otros archivos del equipo.</div>
+</section>
+
+<!-- ===================== 5. NOTIFICACIONES ===================== -->
+<section class="section" id="s5">
+  <h2 class="sec"><span class="num">5</span>Notificaciones, exportación e impresión</h2>
+
+  <h3>5.1 Notificaciones de inventario</h3>
+  <p>La <b>campana</b> de la barra superior concentra los avisos de stock. Cada alerta es independiente: un aviso de <b>stock bajo</b> (color ámbar) nunca se transforma en uno de <b>agotado</b> (color rojo).</p>
+  <ul>
+    <li>Al recibir un aviso, aparece también un <b>mensaje emergente</b> (toast) en pantalla que se cierra solo a los pocos segundos.</li>
+    <li>Al abrir la campana, los avisos se marcan como leídos automáticamente y los más recientes se resaltan.</li>
+    <li>Cada aviso indica el repuesto, su código (SKU), el stock actual y hace cuánto ocurrió.</li>
+  </ul>
+
+  <h3>5.2 Exportar a PDF e imprimir</h3>
+  <p>En las pantallas con reportes (Ventas, Ganancias y Análisis de ventas) hay un botón de exportación que ofrece <b>dos opciones</b>:</p>
+  <ul>
+    <li><b>Imprimir:</b> abre el diálogo de impresión del sistema.</li>
+    <li><b>Descargar en este equipo:</b> genera un archivo PDF y lo guarda.</li>
+  </ul>
+  <p>La generación del PDF se hace dentro de la aplicación (con la librería jsPDF), sin depender de servicios externos.</p>
+
+  <h3>5.3 Otras utilidades</h3>
+  <ul>
+    <li><b>Modo oscuro:</b> interruptor en la barra superior; la preferencia se recuerda.</li>
+    <li><b>Perfil:</b> el saludo de la cabecera y la foto de perfil usan el nombre del usuario conectado.</li>
+    <li><b>Historial de inventario:</b> página de solo lectura para el administrador (ver sección 4.2).</li>
+  </ul>
+</section>
+
+<!-- ===================== 6. MODO EXPLICATIVO ===================== -->
+<section class="section" id="s6">
+  <h2 class="sec"><span class="num">6</span>Modo explicativo (demostración)</h2>
+  <p>Es un modo especial, disponible solo para <b>Administradores</b>, pensado para <b>mostrar el sistema</b> sin exponer ni mezclar los datos reales.</p>
+  <ul>
+    <li><b>Qué carga:</b> un juego de datos de ejemplo ambientado en <b>Cabimas</b>: 3 sucursales, 16 repuestos con descripciones y consejos, ventas de los últimos días, proveedores, IVA del 16 % y 4 métodos de pago.</li>
+    <li><b>Cómo se activa:</b> Configuración → Modo explicativo.</li>
+    <li><b>Qué hace por dentro:</b> primero guarda un <b>respaldo</b> de tu información real, luego carga los datos de ejemplo y muestra un distintivo <span class="pill">Modo explicativo</span> en la cabecera.</li>
+    <li><b>Cómo se desactiva:</b> al apagarlo, <b>restaura exactamente</b> tu información anterior. Los datos reales nunca se pierden.</li>
+  </ul>
+  <div class="tip"><b>Ideal para presentaciones</b>Actívalo antes de una demostración y desactívalo después: tus datos reales quedan intactos.</div>
+</section>
+
+<!-- ===================== 7. TÉCNICO ===================== -->
+<section class="section" id="s7">
+  <h2 class="sec"><span class="num">7</span>Detalles técnicos</h2>
+
+  <h3>7.1 Arquitectura general</h3>
+  <p>El producto se compone de tres capas. La interfaz funciona hoy de forma autónoma; el servidor está listo para conectarse:</p>
+  <pre class="diagram">┌───────────────────────────────────────────────┐
+│  INTERFAZ (SPA)                                │
+│  React 19 + TypeScript + Tailwind CSS 4 + Vite │
+│  · Componentes de UI, gráficos, formularios    │
+└───────────────┬───────────────────────────────┘
+                │  lee / escribe
+                ▼
+┌───────────────────────────────────────────────┐
+│  ALMACENAMIENTO LOCAL (en este equipo)         │
+│  localStorage · claves "supply.*"              │
+│  productos, ventas, usuarios, ajustes…         │
+└───────────────────────────────────────────────┘
+
+   Envuelto para escritorio con ELECTRON
+   └─▶ genera  Supply-Inventario-1.0.0.exe (portable)
+
+┌───────────────────────────────────────────────┐
+│  SERVIDOR / API REST  (preparado, aún sin uso) │
+│  Fastify 5 + Prisma 6 + Zod · JWT · Swagger    │
+│  Base: http://localhost:4000/api/v1            │
+└───────────────────────────────────────────────┘</pre>
+  <p class="small muted">En términos simples: el navegador integrado de Electron ejecuta la interfaz React; los datos se guardan en el almacenamiento local del equipo; y existe un backend REST completo que en el futuro centralizará la información en una base de datos.</p>
+
+  <h4>¿Dónde viven los datos: hoy y cuando se conecte el backend?</h4>
+  <p>La aplicación actual y la base de datos diseñada <b>no se contradicen</b>: son dos etapas del mismo proyecto. Hoy la información se guarda en el equipo; el backend (con su base de datos) la centralizará cuando se conecte.</p>
+  <table>
+    <thead><tr><th>Aspecto</th><th>Hoy (funcionando)</th><th>Con el backend conectado</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dónde se guarda</b></td><td>En el propio equipo, en el almacenamiento local del programa (claves <code>supply.*</code>).</td><td>En una base de datos central del servidor (PostgreSQL).</td></tr>
+      <tr><td><b>Cómo se accede</b></td><td>Directamente, como objetos de texto (sección 7.7).</td><td>Mediante la API REST <code>/api/v1</code>, desde la capa <code>src/services/api.ts</code>.</td></tr>
+      <tr><td><b>Estructura</b></td><td>Objetos simples, sin relaciones formales entre ellos.</td><td><b>18 tablas relacionadas</b> por claves foráneas (sección 8).</td></tr>
+      <tr><td><b>Varios equipos</b></td><td>Cada equipo tiene sus propios datos: no se comparten.</td><td>Datos centralizados y compartidos entre sucursales y usuarios.</td></tr>
+      <tr><td><b>¿Necesita servidor?</b></td><td>No.</td><td>Sí: la API y la base de datos deben estar encendidas.</td></tr>
+      <tr><td><b>Estado</b></td><td><b>En uso hoy.</b></td><td><b>Diseñado y probado; pendiente de conectar.</b></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Importante</b>Hoy la aplicación <b>no usa</b> todavía esa base de datos: toda la información vive en el propio equipo. La base descrita en la <b>sección 8</b> corresponde al servidor y se activará cuando se conecte el backend.</div>
+
+  <h3>7.2 Lenguajes de programación</h3>
+  <table>
+    <thead><tr><th>Lenguaje</th><th>Dónde se usa</th></tr></thead>
+    <tbody>
+      <tr><td><b>TypeScript</b></td><td>Toda la interfaz y el servidor. Es JavaScript con tipos, lo que reduce errores.</td></tr>
+      <tr><td><b>JavaScript (Node.js)</b></td><td>Scripts de escritorio (Electron), configuración y herramientas.</td></tr>
+      <tr><td><b>CSS</b></td><td>Estilos, mediante el framework Tailwind CSS.</td></tr>
+      <tr><td><b>HTML</b></td><td>Estructura base y documentos (esta guía también es HTML).</td></tr>
+      <tr><td><b>SQL</b></td><td>Consultas de base de datos del backend, generadas con Prisma.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.3 Frontend: frameworks y librerías</h3>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Versión</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><b>React</b></td><td>19</td><td>Framework de interfaz basado en componentes.</td></tr>
+      <tr><td><b>React DOM</b></td><td>19</td><td>Renderizado de React en el navegador.</td></tr>
+      <tr><td><b>Vite</b></td><td>8</td><td>Servidor de desarrollo y empaquetado del frontend.</td></tr>
+      <tr><td><b>TypeScript</b></td><td>5.7</td><td>Tipado estático del código.</td></tr>
+      <tr><td><b>Tailwind CSS</b></td><td>4</td><td>Estilos por utilidades (incluye modo oscuro y animaciones).</td></tr>
+      <tr><td><b>@tailwindcss/vite</b></td><td>4</td><td>Integración de Tailwind con Vite.</td></tr>
+      <tr><td><b>Recharts</b></td><td>3</td><td>Gráficos de Ganancias y Análisis de ventas.</td></tr>
+      <tr><td><b>lucide-react</b></td><td>1</td><td>Iconografía de la interfaz.</td></tr>
+      <tr><td><b>jsPDF</b></td><td>4</td><td>Generar los PDF descargables desde la aplicación.</td></tr>
+      <tr><td><b>oxfmt</b></td><td>0.2</td><td>Formateo uniforme del código.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.4 Aplicación de escritorio (Electron)</h3>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Versión</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><b>Electron</b></td><td>44</td><td>Convierte la interfaz web en una aplicación de escritorio nativa.</td></tr>
+      <tr><td><b>electron-builder</b></td><td>26</td><td>Empaqueta el <b>.exe portable</b> e incrusta el icono del programa.</td></tr>
+      <tr><td><b>@electron/packager</b></td><td>20</td><td>Empaque alternativo en formato de carpeta.</td></tr>
+      <tr><td><b>sharp</b></td><td>0.35</td><td>Convierte el logo (SVG) a imagen para el icono.</td></tr>
+      <tr><td><b>png-to-ico</b></td><td>3</td><td>Arma el icono <code>.ico</code> de Windows con varios tamaños.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Icono y sesión</b>El icono de la barra de tareas y del explorador se genera desde <code>public/logo.jpg</code> (la imagen del logo de la empresa) con el comando <code>npm run icon</code>. Además, al cerrar la ventana el programa borra la sesión antes de apagarse: por eso al reabrir pide credenciales (ver sección 2.3).</div>
+
+  <h3>7.5 Backend / API REST</h3>
+  <p>El backend es un servidor <b>REST</b> completo y documentado, aunque todavía no conectado a la interfaz (su estructura de datos se detalla en la <b>sección 8</b>). Datos clave:</p>
+  <table>
+    <thead><tr><th>Aspecto</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>URL base</td><td><code>http://localhost:4000/api/v1</code></td></tr>
+      <tr><td>Autenticación</td><td><code>Authorization: Bearer &lt;token&gt;</code> (JWT con access + refresh)</td></tr>
+      <tr><td>Documentación interactiva</td><td><code>GET /docs</code> (Swagger UI) · <code>GET /docs/json</code> (OpenAPI)</td></tr>
+      <tr><td>Alcance</td><td>62 rutas documentadas (más de 70 operaciones REST)</td></tr>
+      <tr><td>Errores</td><td>Formato uniforme con códigos 400, 401, 403, 404, 409, 422 y 500</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Tecnología</th><th>Versión</th><th>Rol en el servidor</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fastify</b></td><td>5</td><td>Framework del servidor HTTP.</td></tr>
+      <tr><td><b>Prisma</b></td><td>6</td><td>ORM y acceso a la base de datos.</td></tr>
+      <tr><td><b>Zod</b></td><td>3</td><td>Validación de datos de entrada.</td></tr>
+      <tr><td><b>jsonwebtoken</b></td><td>9</td><td>Emisión y verificación de tokens JWT.</td></tr>
+      <tr><td><b>bcryptjs</b></td><td>2</td><td>Cifrado (hash) de contraseñas.</td></tr>
+      <tr><td><b>@fastify/swagger + swagger-ui</b></td><td>9 / 5</td><td>Generación de la documentación OpenAPI.</td></tr>
+      <tr><td><b>@fastify/helmet, @fastify/rate-limit</b></td><td>13 / 10</td><td>Cabeceras de seguridad y límite de peticiones.</td></tr>
+      <tr><td><b>pdfkit</b></td><td>0.15</td><td>Comprobantes de venta en PDF desde el servidor.</td></tr>
+      <tr><td><b>Vitest</b></td><td>2</td><td>Pruebas automatizadas.</td></tr>
+      <tr><td><b>tsx</b></td><td>4</td><td>Ejecutar TypeScript directamente en desarrollo.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Grupos de la API</h4>
+  <table>
+    <thead><tr><th>Grupo</th><th>Qué cubre</th></tr></thead>
+    <tbody>
+      <tr><td><b>Auth</b></td><td>Inicio/cierre de sesión, renovación de token, recuperación de contraseña.</td></tr>
+      <tr><td><b>Usuarios</b></td><td>CRUD de usuarios y matriz de permisos por rol.</td></tr>
+      <tr><td><b>Productos</b></td><td>CRUD, alertas de stock y compatibilidad con modelos.</td></tr>
+      <tr><td><b>Catálogos</b></td><td>Categorías, marcas y modelos.</td></tr>
+      <tr><td><b>Inventario</b></td><td>Stock por sucursal y movimientos (entrada, salida, ajuste, transferencia).</td></tr>
+      <tr><td><b>Ventas</b></td><td>Registrar (descuenta stock de forma atómica), anular y comprobante.</td></tr>
+      <tr><td><b>Reportes</b></td><td>Dashboard, ventas por periodo/categoría/sucursal y exportación CSV.</td></tr>
+      <tr><td><b>Sucursales / Impuestos / Métodos de pago / Configuración</b></td><td>Administración de los catálogos y ajustes del sistema.</td></tr>
+      <tr><td><b>Auditoría</b></td><td>Registro de acciones de los usuarios.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Ejemplo — Iniciar sesión</h4>
+  <pre>POST /api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "admin@supply.com", "password": "supply2025" }</pre>
+
+  <h4>Ejemplo — Registrar una venta</h4>
+  <pre>POST /api/v1/ventas
+Authorization: Bearer &lt;token&gt;
+
+{
+  "cliente": "Taller Los Andes",
+  "sucursalId": "suc-centro",
+  "metodoPagoId": "mp-efectivo",
+  "moneda": "USD",
+  "tasaCambio": 40,
+  "items": [ { "productoId": "prod-1", "cantidad": 2 } ]
+}</pre>
+  <p class="small muted">Si no hay stock suficiente en la sucursal, el servidor responde 409 y no se crea la venta ni se modifica el inventario (todo o nada).</p>
+
+  <h3>7.6 APIs y servicios externos</h3>
+  <p>La aplicación no depende de servidores propios para funcionar, pero carga dos recursos de internet:</p>
+  <table>
+    <thead><tr><th>Servicio</th><th>Dirección</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td><b>Google Fonts</b></td><td><code>fonts.googleapis.com</code></td><td>Tipografía "Inter" de la interfaz.</td></tr>
+      <tr><td><b>Simple Icons CDN</b></td><td><code>cdn.simpleicons.org</code></td><td>Logotipos de las marcas de vehículos.</td></tr>
+    </tbody>
+  </table>
+  <p>Además, el frontend incluye una <b>capa de servicios interna</b> (<code>src/services/api.ts</code>) con grupos como <code>inventoryService</code>, <code>salesService</code>, <code>settingsService</code> y <code>authService</code>. Hoy trabaja sobre los datos locales, y está pensada para ser el punto único donde se conectará la API REST real cuando corresponda.</p>
+  <div class="note"><b>Privacidad</b>Ninguna información del negocio (productos, ventas, clientes) se envía a terceros: solo se descargan la fuente tipográfica y los logotipos de marcas.</div>
+  <div class="note"><b>Sobre la verificación de cambios</b>El diálogo que pide la contraseña del administrador (sección 3.2) es una <b>verificación de interfaz</b>: valida la clave contra la cuenta principal guardada en el equipo y bloquea la acción en pantalla. Cuando el backend se conecte, la autorización pasará además al servidor, con permisos reales por usuario y petición (JWT), como corresponde.</div>
+
+  <h3>7.7 Almacenamiento local (claves)</h3>
+  <p>Toda la información se guarda en el almacenamiento del navegador integrado, bajo claves que empiezan por <code>supply.</code>:</p>
+  <table>
+    <thead><tr><th>Clave</th><th>Contenido</th></tr></thead>
+    <tbody>
+      <tr><td><code>supply_session</code></td><td>Indica si hay una sesión activa.</td></tr>
+      <tr><td><code>supply.sessionUser</code></td><td>Identificador del usuario conectado.</td></tr>
+      <tr><td><code>supply_theme</code></td><td>Tema claro u oscuro.</td></tr>
+      <tr><td><code>supply.users</code></td><td>Usuarios y sus roles.</td></tr>
+      <tr><td><code>supply.settings</code></td><td>Ajustes generales, empresa, inventario y ventas.</td></tr>
+      <tr><td><code>supply.products</code></td><td>Inventario de repuestos.</td></tr>
+      <tr><td><code>supply.sales</code></td><td>Historial de ventas.</td></tr>
+      <tr><td><code>supply.brands</code></td><td>Marcas y modelos de vehículos.</td></tr>
+      <tr><td><code>supply.branches</code></td><td>Sucursales.</td></tr>
+      <tr><td><code>supply.suppliers</code></td><td>Proveedores.</td></tr>
+      <tr><td><code>supply.taxes</code></td><td>Impuestos.</td></tr>
+      <tr><td><code>supply.paymentMethods</code></td><td>Métodos de pago.</td></tr>
+      <tr><td><code>supply.exchangeRate</code></td><td>Tasa de cambio vigente consultada al BCV.</td></tr>
+      <tr><td><code>supply.bcvRate</code></td><td>Fecha de publicación del BCV y momento en que se consultó, para el aviso de actualización.</td></tr>
+      <tr><td><code>supply.notifications</code></td><td>Avisos de stock.</td></tr>
+      <tr><td><code>supply.inventoryHistory</code></td><td>Historial de inventario (últimos 500 movimientos, solo lo consulta el administrador).</td></tr>
+      <tr><td><code>supply.demoMode</code> / <code>supply.demoBackup</code></td><td>Estado y respaldo del modo explicativo.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">En Windows, esta información vive en <code>%APPDATA%\Supply Inventario\Local Storage\leveldb</code>. La opción "Restablecer datos" solo borra las claves <code>supply.</code> y deja el resto del equipo intacto.</p>
+
+  <h3>7.8 Estructura del proyecto</h3>
+  <pre class="diagram">producto/
+├─ src/                  Interfaz (React + TypeScript)
+│  ├─ App.tsx            Estado general y mapa de pantallas
+│  ├─ components/        Cada pantalla (Inventario, Ventas, …) y la UI base
+│  ├─ lib/               Utilidades: permisos, notificaciones, permisos, PDF, stock…
+│  ├─ mock/              Datos iniciales y datos del modo explicativo
+│  └─ services/api.ts    Capa de servicios (punto de conexión del backend)
+├─ public/               logo.jpg, favicon.png, video del inicio de sesión y Manual-Supply.pdf
+├─ desktop/              Aplicación de escritorio (Electron)
+│  ├─ main.cjs           Proceso principal: ventana, sesión, manual PDF, prueba automática
+│  ├─ build/icon.ico     Icono del programa (generado del logo)
+│  ├─ scripts/           Icono, empaque y prueba (smoke)
+│  └─ release/           Salida: Supply-Inventario-1.0.0.exe
+├─ backend/              API REST (Fastify + Prisma + Zod)
+│  ├─ docs/              ENDPOINTS.md, MODELO_DATOS.md…
+│  └─ src/               Rutas, esquemas y lógica del servidor
+└─ docs/                 Este manual (HTML + PDF)</pre>
+</section>
+
+<!-- ===================== 8. BASE DE DATOS ===================== -->
+<section class="section" id="s8">
+  <h2 class="sec"><span class="num">8</span>Diseño de la base de datos</h2>
+  <p>El backend incluye un <b>modelo de datos completo</b> (18 tablas relacionadas). Conviene no confundirlo con lo que guarda hoy la interfaz: la aplicación de escritorio guarda su información en el <b>almacenamiento local</b> del equipo (sección 7.7), mientras que esta base de datos pertenece al <b>servidor</b>, que ya está diseñado y probado pero <b>todavía no está conectado</b> a la interfaz. Cuando se conecte, los datos pasarán a vivir aquí de forma centralizada.</p>
+
+  <h3>8.1 Cómo está definida</h3>
+  <table>
+    <thead><tr><th>Aspecto</th><th>Definición</th></tr></thead>
+    <tbody>
+      <tr><td>Herramienta</td><td><b>Prisma</b> (ORM). El esquema es el archivo <code>backend/prisma/schema.prisma</code>; Prisma genera las tablas y el código de acceso.</td></tr>
+      <tr><td>Motor principal</td><td><b>PostgreSQL</b> (producción). La cadena de conexión viene de la variable de entorno <code>DATABASE_URL</code>.</td></tr>
+      <tr><td>Motor alternativo</td><td><b>SQLite</b> (desarrollo y pruebas). Se genera desde el mismo esquema con <code>schema.sqlite.prisma</code>: <b>idénticas tablas y columnas</b>.</td></tr>
+      <tr><td>Portabilidad</td><td>Diseño deliberadamente portable: los enumerados se guardan como <code>String</code>, los objetos JSON como <code>String</code> (texto) y no se usan atributos nativos de un motor concreto.</td></tr>
+      <tr><td>Identificadores</td><td>Cada tabla tiene <code>id</code> de tipo texto generado con <code>cuid()</code> (no números correlativos).</td></tr>
+      <tr><td>Nombres físicos</td><td>Cada modelo se mapea a una tabla en español con <code>@@map</code> (por ejemplo, el modelo <code>Usuario</code> es la tabla <code>usuarios</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 Diagrama de relaciones</h3>
+  <p class="small muted">Lectura: <b>1 ──&lt; N</b> significa "uno a muchos"; <b>N &gt;── 1</b>, "muchos a uno". Las líneas indican qué tablas están conectadas entre sí mediante claves foráneas.</p>
+  <div class="mermaid" style="background:#fff; padding:10px 0; page-break-inside:avoid;">
+erDiagram
+    USUARIO ||--o{ REFRESH_TOKEN : "emite"
+    USUARIO ||--o{ RESET_TOKEN : "solicita"
+    USUARIO ||--o{ VENTA : "vende"
+    USUARIO ||--o{ VENTA : "anula"
+    USUARIO ||--o{ MOVIMIENTO_INVENTARIO : "registra"
+    USUARIO ||--o{ AUDITORIA : "genera"
+
+    SUCURSAL ||--o{ PRODUCTO_SUCURSAL : "tiene"
+    SUCURSAL ||--o{ VENTA : "vende en"
+    SUCURSAL ||--o{ MOVIMIENTO_INVENTARIO : "origen"
+    SUCURSAL ||--o{ MOVIMIENTO_INVENTARIO : "destino"
+
+    CATEGORIA ||--o{ PRODUCTO : "clasifica"
+    CATEGORIA ||--o{ IMPUESTO_CATEGORIA : "aplica"
+
+    MARCA ||--o{ PRODUCTO : "fabrica"
+    MARCA ||--o{ MODELO_VEHICULO : "posee"
+
+    MODELO_VEHICULO ||--o{ PRODUCTO_COMPATIBILIDAD : "compatible"
+
+    PRODUCTO ||--o{ PRODUCTO_SUCURSAL : "stock en"
+    PRODUCTO ||--o{ PRODUCTO_COMPATIBILIDAD : "compatible con"
+    PRODUCTO ||--o{ MOVIMIENTO_INVENTARIO : "se mueve"
+    PRODUCTO ||--o{ VENTA_DETALLE : "vendido en"
+
+    VENTA ||--|{ VENTA_DETALLE : "contiene"
+    VENTA }o--|| METODO_PAGO : "se paga con"
+
+    IMPUESTO ||--o{ IMPUESTO_CATEGORIA : "grava"
+
+    USUARIO {
+        string id PK
+        string nombre
+        string email UK
+        string passwordHash
+        string rol "ADMIN | VENDEDOR | ALMAC"
+        boolean activo
+        string avatar
+        datetime createdAt
+        datetime updatedAt
+    }
+    REFRESH_TOKEN {
+        string id PK
+        string usuarioId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime revokedAt
+        datetime createdAt
+    }
+    RESET_TOKEN {
+        string id PK
+        string usuarioId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt
+        datetime createdAt
+    }
+    SUCURSAL {
+        string id PK
+        string nombre
+        string direccion
+        string encargado
+        string telefono
+        boolean activa
+        datetime createdAt
+        datetime updatedAt
+    }
+    CATEGORIA {
+        string id PK
+        string nombre UK
+        string descripcion
+        datetime createdAt
+    }
+    MARCA {
+        string id PK
+        string nombre UK
+        string pais
+        datetime createdAt
+    }
+    MODELO_VEHICULO {
+        string id PK
+        string marcaId FK
+        string nombre
+        int anioDesde
+        int anioHasta
+        datetime createdAt
+    }
+    PRODUCTO {
+        string id PK
+        string sku UK
+        string nombre
+        string descripcion
+        string categoriaId FK
+        string marcaId FK
+        decimal precioCosto
+        decimal precioVenta
+        string imagen
+        int stockMinimo
+        int stockTotal "suma sucursales"
+        boolean activo
+        datetime createdAt
+        datetime updatedAt
+    }
+    PRODUCTO_SUCURSAL {
+        string id PK
+        string productoId FK
+        string sucursalId FK
+        int stock
+    }
+    PRODUCTO_COMPATIBILIDAD {
+        string id PK
+        string productoId FK
+        string modeloId FK
+    }
+    MOVIMIENTO_INVENTARIO {
+        string id PK
+        string productoId FK
+        string tipo "ENTRADA|SALIDA|AJUSTE|TRANSFERENCIA"
+        int cantidad
+        string motivo
+        string referencia
+        string sucursalOrigenId FK
+        string sucursalDestinoId FK
+        string usuarioId FK
+        datetime createdAt
+    }
+    VENTA {
+        string id PK
+        string folio UK
+        datetime fecha
+        string cliente
+        string sucursalId FK
+        string usuarioId FK
+        string metodoPagoId FK
+        string moneda "USD|BS"
+        decimal tasaCambio
+        decimal subtotal
+        decimal descuento
+        decimal impuesto
+        decimal total
+        string estado "COMPLETADA|PENDIENTE|ANULADA"
+        string motivoAnulacion
+        datetime anuladaAt
+        string anuladaPorId FK
+        datetime createdAt
+        datetime updatedAt
+    }
+    VENTA_DETALLE {
+        string id PK
+        string ventaId FK
+        string productoId FK
+        string nombreSnapshot
+        int cantidad
+        decimal precioUnitario
+        decimal descuento
+        decimal impuesto
+        decimal total
+    }
+    IMPUESTO {
+        string id PK
+        string nombre
+        decimal porcentaje
+        boolean activo
+        datetime createdAt
+    }
+    IMPUESTO_CATEGORIA {
+        string id PK
+        string impuestoId FK
+        string categoriaId FK
+    }
+    METODO_PAGO {
+        string id PK
+        string nombre UK
+        string moneda "USD|BS"
+        boolean activo
+        datetime createdAt
+    }
+    CONFIGURACION {
+        string id PK "singleton"
+        string empresaNombre
+        string rif
+        string direccion
+        string telefono
+        string monedaBase
+        decimal tasaCambio
+        int umbralStockMinimo
+        datetime updatedAt
+    }
+    AUDITORIA {
+        string id PK
+        string usuarioId FK
+        string accion
+        string entidad
+        string entidadId
+        string datosAntes
+        string datosDespues
+        string ip
+        datetime createdAt
+    }
+  </div>
+  </div>
+  <p class="small muted" style="margin-top:6px">Diagrama entidad-relación del backend (Prisma). Las columnas principales se muestran para dar una visión completa de las tablas y sus relaciones.</p>
+  <p class="small muted">Resumen en texto de las relaciones (guía rápida):</p>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      securityLevel: "loose",
+      theme: "base",
+      fontFamily: '"Segoe UI", system-ui, sans-serif',
+      themeVariables: {
+        fontFamily: '"Segoe UI", system-ui, sans-serif',
+        fontSize: "12px",
+        primaryColor: "#f0f9ff",
+        primaryBorderColor: "#0284c7",
+        primaryTextColor: "#0f172a",
+        lineColor: "#94a3b8",
+        tertiaryColor: "#f8fafc"
+      },
+      er: {
+        useMaxWidth: false,
+        diagramPadding: 12,
+        fontSize: 12,
+        entityPadding: 10
+      }
+    });
+  </script>
+  <pre class="diagram">usuarios ──&lt; refresh_tokens          usuarios ──&lt; reset_tokens
+usuarios ──&lt; ventas  (registra)        usuarios ──&lt; ventas  (anula)
+usuarios ──&lt; movimientos_inventario    usuarios ──&lt; auditoria
+
+sucursales ──&lt; producto_sucursal     sucursales ──&lt; ventas
+sucursales ──&lt; movimientos_inventario  (origen / destino)
+
+categorias ──&lt; productos             categorias ──&lt; impuesto_categoria
+marcas ──&lt; productos                 marcas ──&lt; modelos_vehiculo
+modelos_vehiculo ──&lt; producto_compatibilidad
+
+productos ──&lt; producto_sucursal      productos ──&lt; producto_compatibilidad
+productos ──&lt; movimientos_inventario productos ──&lt; venta_detalles
+
+ventas ──&lt; venta_detalles            ventas &gt;── metodos_pago
+impuestos ──&lt; impuesto_categoria</pre>
+
+  <h3>8.3 Resumen de las tablas</h3>
+  <table>
+    <thead><tr><th>Tabla</th><th>Modelo</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><code>usuarios</code></td><td>Usuario</td><td>Usuarios del sistema y su rol (RBAC).</td></tr>
+      <tr><td><code>refresh_tokens</code></td><td>RefreshToken</td><td>Sesiones renovables (solo se guarda el hash del token).</td></tr>
+      <tr><td><code>reset_tokens</code></td><td>ResetToken</td><td>Tokens de recuperación de contraseña.</td></tr>
+      <tr><td><code>sucursales</code></td><td>Sucursal</td><td>Locales o tiendas del negocio.</td></tr>
+      <tr><td><code>categorias</code></td><td>Categoria</td><td>Categorías de repuestos (frenos, lubricantes…).</td></tr>
+      <tr><td><code>marcas</code></td><td>Marca</td><td>Marcas de repuestos y de vehículos.</td></tr>
+      <tr><td><code>modelos_vehiculo</code></td><td>ModeloVehiculo</td><td>Modelos de vehículo (con años) para la compatibilidad.</td></tr>
+      <tr><td><code>productos</code></td><td>Producto</td><td>Catálogo de repuestos (precio, imagen, stock mínimo…).</td></tr>
+      <tr><td><code>producto_sucursal</code></td><td>ProductoSucursal</td><td>Existencia (stock) de cada producto en cada sucursal.</td></tr>
+      <tr><td><code>producto_compatibilidad</code></td><td>ProductoCompatibilidad</td><td>Qué producto sirve para qué modelo de vehículo.</td></tr>
+      <tr><td><code>movimientos_inventario</code></td><td>MovimientoInventario</td><td>Entradas, salidas, ajustes y transferencias de stock.</td></tr>
+      <tr><td><code>ventas</code></td><td>Venta</td><td>Cabecera de cada venta (totales, pago, estado).</td></tr>
+      <tr><td><code>venta_detalles</code></td><td>VentaDetalle</td><td>Cada línea de la venta (producto, cantidad, precio).</td></tr>
+      <tr><td><code>impuestos</code></td><td>Impuesto</td><td>Impuestos (por ejemplo, IVA 16 %).</td></tr>
+      <tr><td><code>impuesto_categoria</code></td><td>ImpuestoCategoria</td><td>Qué impuesto aplica a qué categoría.</td></tr>
+      <tr><td><code>metodos_pago</code></td><td>MetodoPago</td><td>Formas de pago y su moneda.</td></tr>
+      <tr><td><code>configuracion</code></td><td>Configuracion</td><td>Ajustes generales (registro único).</td></tr>
+      <tr><td><code>auditoria</code></td><td>Auditoria</td><td>Registro de las acciones importantes de los usuarios.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.4 Definición de cada tabla</h3>
+  <p class="small muted">PK = clave primaria · FK = clave foránea (apunta a otra tabla) · UK = valor único · los campos con signo de interrogación son opcionales.</p>
+
+  <h4>usuarios <span class="pill">modelo Usuario</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b> Identificador único (cuid).</td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td>Nombre completo.</td></tr>
+      <tr><td><code>email</code></td><td>Texto</td><td><b>UK.</b> Correo de acceso.</td></tr>
+      <tr><td><code>passwordHash</code></td><td>Texto</td><td>Contraseña cifrada (bcrypt). Nunca se guarda en claro.</td></tr>
+      <tr><td><code>rol</code></td><td>Texto</td><td><code>ADMINISTRADOR</code> | <code>VENDEDOR</code> | <code>ALMACENISTA</code> (por defecto, VENDEDOR).</td></tr>
+      <tr><td><code>activo</code></td><td>Booleano</td><td>Si la cuenta puede iniciar sesión (por defecto, sí).</td></tr>
+      <tr><td><code>avatar</code></td><td>Texto?</td><td>Imagen de perfil (opcional).</td></tr>
+      <tr><td><code>createdAt</code> / <code>updatedAt</code></td><td>Fecha</td><td>Creación y última modificación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>refresh_tokens <span class="pill">modelo RefreshToken</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>usuarioId</code></td><td>Texto</td><td><b>FK</b> → <code>usuarios.id</code>. Dueño del token.</td></tr>
+      <tr><td><code>tokenHash</code></td><td>Texto</td><td><b>UK.</b> Hash del token de renovación.</td></tr>
+      <tr><td><code>expiresAt</code></td><td>Fecha</td><td>Cuándo caduca.</td></tr>
+      <tr><td><code>revokedAt</code></td><td>Fecha?</td><td>Cuándo se revocó (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Fecha de emisión.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>reset_tokens <span class="pill">modelo ResetToken</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>usuarioId</code></td><td>Texto</td><td><b>FK</b> → <code>usuarios.id</code>.</td></tr>
+      <tr><td><code>tokenHash</code></td><td>Texto</td><td><b>UK.</b> Hash del token de recuperación.</td></tr>
+      <tr><td><code>expiresAt</code></td><td>Fecha</td><td>Caducidad.</td></tr>
+      <tr><td><code>usedAt</code></td><td>Fecha?</td><td>Cuándo se usó (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Fecha de emisión.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>sucursales <span class="pill">modelo Sucursal</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td>Nombre del local.</td></tr>
+      <tr><td><code>direccion</code></td><td>Texto</td><td>Dirección.</td></tr>
+      <tr><td><code>encargado</code></td><td>Texto?</td><td>Persona responsable (opcional).</td></tr>
+      <tr><td><code>telefono</code></td><td>Texto?</td><td>Teléfono (opcional).</td></tr>
+      <tr><td><code>activa</code></td><td>Booleano</td><td>Si la sucursal está operativa.</td></tr>
+      <tr><td><code>createdAt</code> / <code>updatedAt</code></td><td>Fecha</td><td>Auditoría de tiempos.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>categorias <span class="pill">modelo Categoria</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td><b>UK.</b> Nombre de la categoría.</td></tr>
+      <tr><td><code>descripcion</code></td><td>Texto?</td><td>Detalle (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Creación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>marcas <span class="pill">modelo Marca</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td><b>UK.</b> Nombre de la marca.</td></tr>
+      <tr><td><code>pais</code></td><td>Texto?</td><td>País de origen (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Creación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>modelos_vehiculo <span class="pill">modelo ModeloVehiculo</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>marcaId</code></td><td>Texto</td><td><b>FK</b> → <code>marcas.id</code>. Marca del vehículo.</td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td>Nombre del modelo (Corolla, Hilux…).</td></tr>
+      <tr><td><code>anioDesde</code> / <code>anioHasta</code></td><td>Entero?</td><td>Rango de años (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Creación.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Restricción: un mismo nombre no se repite dentro de la misma marca (<b>UK</b> compuesta <code>marcaId + nombre</code>).</p>
+
+  <h4>productos <span class="pill">modelo Producto</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>sku</code></td><td>Texto</td><td><b>UK.</b> Código único del repuesto.</td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td>Nombre del repuesto.</td></tr>
+      <tr><td><code>descripcion</code></td><td>Texto?</td><td>Detalle (opcional).</td></tr>
+      <tr><td><code>categoriaId</code></td><td>Texto</td><td><b>FK</b> → <code>categorias.id</code>. Categoría (obligatoria).</td></tr>
+      <tr><td><code>marcaId</code></td><td>Texto?</td><td><b>FK</b> → <code>marcas.id</code>. Marca (opcional).</td></tr>
+      <tr><td><code>precioCosto</code></td><td>Decimal</td><td>Precio de compra (por defecto 0).</td></tr>
+      <tr><td><code>precioVenta</code></td><td>Decimal</td><td>Precio de venta (por defecto 0).</td></tr>
+      <tr><td><code>imagen</code></td><td>Texto?</td><td>Imagen o logotipo (opcional).</td></tr>
+      <tr><td><code>stockMinimo</code></td><td>Entero</td><td>Umbral para marcar "stock bajo".</td></tr>
+      <tr><td><code>stockTotal</code></td><td>Entero</td><td>Suma de las existencias de todas las sucursales (calculado, ver 8.6).</td></tr>
+      <tr><td><code>activo</code></td><td>Booleano</td><td>Si el producto está disponible en el catálogo.</td></tr>
+      <tr><td><code>createdAt</code> / <code>updatedAt</code></td><td>Fecha</td><td>Auditoría de tiempos.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>producto_sucursal <span class="pill">modelo ProductoSucursal</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>productoId</code></td><td>Texto</td><td><b>FK</b> → <code>productos.id</code>.</td></tr>
+      <tr><td><code>sucursalId</code></td><td>Texto</td><td><b>FK</b> → <code>sucursales.id</code>.</td></tr>
+      <tr><td><code>stock</code></td><td>Entero</td><td>Unidades disponibles en esa sucursal (por defecto 0).</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Restricción: solo una fila por producto y sucursal (<b>UK</b> compuesta <code>productoId + sucursalId</code>).</p>
+
+  <h4>producto_compatibilidad <span class="pill">modelo ProductoCompatibilidad</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>productoId</code></td><td>Texto</td><td><b>FK</b> → <code>productos.id</code>.</td></tr>
+      <tr><td><code>modeloId</code></td><td>Texto</td><td><b>FK</b> → <code>modelos_vehiculo.id</code>.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Relación N:M: relaciona cada repuesto con los modelos de vehículo en los que encaja (<b>UK</b> compuesta <code>productoId + modeloId</code>).</p>
+
+  <h4>movimientos_inventario <span class="pill">modelo MovimientoInventario</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>productoId</code></td><td>Texto</td><td><b>FK</b> → <code>productos.id</code>.</td></tr>
+      <tr><td><code>tipo</code></td><td>Texto</td><td><code>ENTRADA</code> | <code>SALIDA</code> | <code>AJUSTE</code> | <code>TRANSFERENCIA</code>.</td></tr>
+      <tr><td><code>cantidad</code></td><td>Entero</td><td>Unidades del movimiento.</td></tr>
+      <tr><td><code>motivo</code> / <code>referencia</code></td><td>Texto?</td><td>Explicación o documento (opcional).</td></tr>
+      <tr><td><code>sucursalOrigenId</code></td><td>Texto?</td><td><b>FK</b> → <code>sucursales.id</code>. Origen (en transferencias).</td></tr>
+      <tr><td><code>sucursalDestinoId</code></td><td>Texto?</td><td><b>FK</b> → <code>sucursales.id</code>. Destino.</td></tr>
+      <tr><td><code>usuarioId</code></td><td>Texto</td><td><b>FK</b> → <code>usuarios.id</code>. Quién lo hizo.</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Momento del movimiento.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>ventas <span class="pill">modelo Venta</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>folio</code></td><td>Texto</td><td><b>UK.</b> Número de comprobante.</td></tr>
+      <tr><td><code>fecha</code></td><td>Fecha</td><td>Fecha y hora de la venta.</td></tr>
+      <tr><td><code>cliente</code></td><td>Texto</td><td>Nombre del cliente (por defecto "Cliente mostrador").</td></tr>
+      <tr><td><code>sucursalId</code></td><td>Texto</td><td><b>FK</b> → <code>sucursales.id</code>.</td></tr>
+      <tr><td><code>usuarioId</code></td><td>Texto</td><td><b>FK</b> → <code>usuarios.id</code>. Quién vendió.</td></tr>
+      <tr><td><code>metodoPagoId</code></td><td>Texto</td><td><b>FK</b> → <code>metodos_pago.id</code>.</td></tr>
+      <tr><td><code>moneda</code></td><td>Texto</td><td><code>USD</code> | <code>BS</code> (por defecto USD).</td></tr>
+      <tr><td><code>tasaCambio</code></td><td>Decimal</td><td>Tasa aplicada (por defecto 1).</td></tr>
+      <tr><td><code>subtotal</code> · <code>descuento</code> · <code>impuesto</code> · <code>total</code></td><td>Decimal</td><td>Montos de la venta.</td></tr>
+      <tr><td><code>estado</code></td><td>Texto</td><td><code>COMPLETADA</code> | <code>PENDIENTE</code> | <code>ANULADA</code>.</td></tr>
+      <tr><td><code>motivoAnulacion</code> · <code>anuladaAt</code> · <code>anuladaPorId</code></td><td>Texto/Fecha/Texto?</td><td>Datos de la anulación (<b>FK</b> → <code>usuarios.id</code>).</td></tr>
+      <tr><td><code>createdAt</code> / <code>updatedAt</code></td><td>Fecha</td><td>Auditoría de tiempos.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>venta_detalles <span class="pill">modelo VentaDetalle</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>ventaId</code></td><td>Texto</td><td><b>FK</b> → <code>ventas.id</code>.</td></tr>
+      <tr><td><code>productoId</code></td><td>Texto</td><td><b>FK</b> → <code>productos.id</code>.</td></tr>
+      <tr><td><code>nombreSnapshot</code></td><td>Texto</td><td>Nombre del producto <b>en el momento de la venta</b> (histórico inmutable).</td></tr>
+      <tr><td><code>cantidad</code></td><td>Entero</td><td>Unidades vendidas.</td></tr>
+      <tr><td><code>precioUnitario</code></td><td>Decimal</td><td>Precio de venta en ese momento.</td></tr>
+      <tr><td><code>descuento</code> · <code>impuesto</code> · <code>total</code></td><td>Decimal</td><td>Montos de la línea.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>impuestos <span class="pill">modelo Impuesto</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td>Nombre del impuesto (IVA General…).</td></tr>
+      <tr><td><code>porcentaje</code></td><td>Decimal</td><td>Porcentaje a aplicar (16, 8…).</td></tr>
+      <tr><td><code>activo</code></td><td>Booleano</td><td>Si está vigente.</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Creación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>impuesto_categoria <span class="pill">modelo ImpuestoCategoria</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>impuestoId</code></td><td>Texto</td><td><b>FK</b> → <code>impuestos.id</code>.</td></tr>
+      <tr><td><code>categoriaId</code></td><td>Texto</td><td><b>FK</b> → <code>categorias.id</code>.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Relación N:M: qué impuesto grava cada categoría (<b>UK</b> compuesta <code>impuestoId + categoriaId</code>).</p>
+
+  <h4>metodos_pago <span class="pill">modelo MetodoPago</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>nombre</code></td><td>Texto</td><td><b>UK.</b> Efectivo, Transferencia, Pago Móvil…</td></tr>
+      <tr><td><code>moneda</code></td><td>Texto</td><td><code>USD</code> | <code>BS</code>.</td></tr>
+      <tr><td><code>activo</code></td><td>Booleano</td><td>Si está disponible.</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Creación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>configuracion <span class="pill">modelo Configuracion</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b> Único registro: siempre el valor <code>"singleton"</code>.</td></tr>
+      <tr><td><code>empresaNombre</code></td><td>Texto</td><td>Nombre de la empresa (por defecto "Supply").</td></tr>
+      <tr><td><code>rif</code> · <code>direccion</code> · <code>telefono</code></td><td>Texto?</td><td>Identificación fiscal y contacto (opcionales).</td></tr>
+      <tr><td><code>monedaBase</code></td><td>Texto</td><td>Moneda de trabajo (por defecto USD).</td></tr>
+      <tr><td><code>tasaCambio</code></td><td>Decimal</td><td>Tasa por defecto (por defecto 1).</td></tr>
+      <tr><td><code>umbralStockMinimo</code></td><td>Entero</td><td>Umbral global de "stock bajo" (por defecto 10).</td></tr>
+      <tr><td><code>updatedAt</code></td><td>Fecha</td><td>Última modificación.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>auditoria <span class="pill">modelo Auditoria</span></h4>
+  <table>
+    <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Texto</td><td><b>PK.</b></td></tr>
+      <tr><td><code>usuarioId</code></td><td>Texto?</td><td><b>FK</b> → <code>usuarios.id</code>. Quién actuó (opcional).</td></tr>
+      <tr><td><code>accion</code></td><td>Texto</td><td><code>CREAR</code>, <code>ACTUALIZAR</code>, <code>ELIMINAR</code>, <code>ANULAR</code>, <code>LOGIN</code>…</td></tr>
+      <tr><td><code>entidad</code> · <code>entidadId</code></td><td>Texto / Texto?</td><td>Sobre qué tabla y qué registro.</td></tr>
+      <tr><td><code>datosAntes</code> · <code>datosDespues</code></td><td>Texto?</td><td>Estado previo y posterior, como JSON en texto.</td></tr>
+      <tr><td><code>ip</code></td><td>Texto?</td><td>Dirección de origen (opcional).</td></tr>
+      <tr><td><code>createdAt</code></td><td>Fecha</td><td>Momento de la acción.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.5 Relaciones y reglas de borrado</h3>
+  <p>Cada flecha es una <b>clave foránea</b> (FK): el campo que conecta una tabla con otra. La última columna indica qué ocurre con las filas dependientes al borrar la principal.</p>
+  <table>
+    <thead><tr><th>Relación</th><th>Cardinalidad</th><th>Clave foránea</th><th>Al borrar</th></tr></thead>
+    <tbody>
+      <tr><td>Usuario → tokens</td><td>1 : N</td><td><code>refresh_tokens.usuarioId</code>, <code>reset_tokens.usuarioId</code></td><td>En cascada</td></tr>
+      <tr><td>Usuario → Venta (vende)</td><td>1 : N</td><td><code>ventas.usuarioId</code></td><td>Restringido</td></tr>
+      <tr><td>Usuario → Venta (anula)</td><td>1 : N</td><td><code>ventas.anuladaPorId</code></td><td>Poner nulo</td></tr>
+      <tr><td>Usuario → MovimientoInventario</td><td>1 : N</td><td><code>movimientos_inventario.usuarioId</code></td><td>Restringido</td></tr>
+      <tr><td>Usuario → Auditoria</td><td>1 : N</td><td><code>auditoria.usuarioId</code></td><td>Poner nulo</td></tr>
+      <tr><td>Sucursal → ProductoSucursal</td><td>1 : N</td><td><code>producto_sucursal.sucursalId</code></td><td>En cascada</td></tr>
+      <tr><td>Sucursal → Venta</td><td>1 : N</td><td><code>ventas.sucursalId</code></td><td>Restringido</td></tr>
+      <tr><td>Sucursal → Movimiento (origen/destino)</td><td>1 : N</td><td><code>movimientos_inventario.sucursalOrigenId</code> / <code>sucursalDestinoId</code></td><td>Poner nulo</td></tr>
+      <tr><td>Categoria → Producto</td><td>1 : N</td><td><code>productos.categoriaId</code></td><td>Restringido</td></tr>
+      <tr><td>Categoria → ImpuestoCategoria</td><td>1 : N</td><td><code>impuesto_categoria.categoriaId</code></td><td>En cascada</td></tr>
+      <tr><td>Marca → Producto</td><td>1 : N</td><td><code>productos.marcaId</code></td><td>Poner nulo</td></tr>
+      <tr><td>Marca → ModeloVehiculo</td><td>1 : N</td><td><code>modelos_vehiculo.marcaId</code></td><td>En cascada</td></tr>
+      <tr><td>ModeloVehiculo → Compatibilidad</td><td>1 : N</td><td><code>producto_compatibilidad.modeloId</code></td><td>En cascada</td></tr>
+      <tr><td>Producto → ProductoSucursal</td><td>1 : N</td><td><code>producto_sucursal.productoId</code></td><td>En cascada</td></tr>
+      <tr><td>Producto → Compatibilidad</td><td>1 : N</td><td><code>producto_compatibilidad.productoId</code></td><td>En cascada</td></tr>
+      <tr><td>Producto → MovimientoInventario</td><td>1 : N</td><td><code>movimientos_inventario.productoId</code></td><td>Restringido</td></tr>
+      <tr><td>Producto → VentaDetalle</td><td>1 : N</td><td><code>venta_detalles.productoId</code></td><td>Restringido</td></tr>
+      <tr><td>Venta → VentaDetalle</td><td>1 : N</td><td><code>venta_detalles.ventaId</code></td><td>En cascada</td></tr>
+      <tr><td>Venta → MetodoPago</td><td>N : 1</td><td><code>ventas.metodoPagoId</code></td><td>Restringido</td></tr>
+      <tr><td>Impuesto → ImpuestoCategoria</td><td>1 : N</td><td><code>impuesto_categoria.impuestoId</code></td><td>En cascada</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Por qué importa</b>El "En cascada" borra las filas dependientes automáticamente; el "Restringido" <b>impide</b> borrar (por ejemplo, no se puede borrar un producto que ya tiene ventas, ni un usuario que registró movimientos); "Poner nulo" deja el campo vacío. Así se protege la integridad de la información.</div>
+
+  <h3>8.6 Decisiones de diseño</h3>
+  <ul>
+    <li><b>Stock por sucursal + total.</b> El stock real se lleva en <code>producto_sucursal</code> (una fila por producto y sucursal). La columna <code>productos.stockTotal</code> es una <b>suma denormalizada</b> que se recalcula en cada operación; existe para poder filtrar rápido por estado (disponible / bajo / agotado) sin sumar en cada consulta.</li>
+    <li><b>Impuestos por categoría.</b> Un impuesto se asocia a categorías mediante <code>impuesto_categoria</code> (relación N:M). Al vender, se aplica el porcentaje activo de la categoría del producto. Datos de ejemplo: <b>IVA General 16 %</b> y <b>IVA Reducido 8 %</b> para Lubricantes.</li>
+    <li><b>Histórico inmutable.</b> <code>venta_detalles</code> guarda un <b>snapshot</b> del nombre y del precio del producto en el momento de la venta: aunque luego cambie el producto, el comprobante no se altera.</li>
+    <li><b>Configuración de una sola fila.</b> <code>configuracion</code> es un registro único (<code>id = "singleton"</code>) que evita duplicar ajustes globales.</li>
+    <li><b>Moneda y tasa.</b> La moneda base es el USD y cada venta guarda su <code>tasaCambio</code> para poder expresar los totales en bolívares sin perder el valor histórico.</li>
+    <li><b>Auditoría en texto.</b> El detalle de cada cambio se guarda como JSON serializado a texto, para mantener la portabilidad entre motores.</li>
+  </ul>
+
+  <h3>8.7 Migraciones y datos de ejemplo</h3>
+  <ul>
+    <li><b>PostgreSQL:</b> el histórico de cambios vive en <code>backend/prisma/migrations/20260101000000_init/migration.sql</code> y se aplica con <code>npm run db:migrate</code>.</li>
+    <li><b>SQLite (desarrollo y pruebas):</b> la base se crea con <code>npm run db:push:sqlite</code> (no usa migraciones).</li>
+    <li><b>Datos de ejemplo (seed):</b> el proyecto incluye un sembrado con el IVA General y el Reducido, además de usuarios y catálogos base para las pruebas.</li>
+  </ul>
+  <div class="note"><b>En una frase</b>La base está diseñada para crecer: catálogo (categorías, marcas, modelos, productos y compatibilidad), inventario multitienda, ventas con su detalle e impuestos, usuarios con roles, configuración y auditoría; <b>18 tablas conectadas por claves foráneas</b> que garantizan que los datos nunca queden sueltos.</div>
+</section>
+
+<!-- ===================== 9. COMANDOS ===================== -->
+<section class="section" id="s9">
+  <h2 class="sec"><span class="num">9</span>Compilar, ejecutar y probar</h2>
+  <p class="small muted">Para quienes desarrollan o dan mantenimiento. Requiere Node.js 20 o superior (el equipo de desarrollo usa Node 24 y pnpm).</p>
+
+  <h3>9.1 Interfaz (frontend)</h3>
+  <table>
+    <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run dev</code></td><td>Abre el servidor de desarrollo (por defecto en el puerto 8443), con recarga en vivo.</td></tr>
+      <tr><td><code>npm run build</code></td><td>Compila la versión de producción en <code>dist/</code>.</td></tr>
+      <tr><td><code>npm run preview</code></td><td>Previsualiza la versión compilada.</td></tr>
+      <tr><td><code>npx tsc --noEmit</code></td><td>Comprueba los tipos sin generar archivos.</td></tr>
+      <tr><td><code>npm run format</code></td><td>Da formato al código con oxfmt.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.2 Aplicación de escritorio</h3>
+  <table>
+    <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run start</code></td><td>Copia la interfaz compilada y abre la app en Electron (sin empaquetar).</td></tr>
+      <tr><td><code>npm run icon</code></td><td>Regenera el icono del programa desde <code>public/logo.jpg</code>.</td></tr>
+      <tr><td><code>npm run manual</code></td><td>Regenera este manual en PDF (<code>docs/Manual-Supply.pdf</code>) y su copia para la app (<code>public/Manual-Supply.pdf</code>).</td></tr>
+      <tr><td><code>npm run smoke</code></td><td>Prueba automática de extremo a extremo (19 comprobaciones).</td></tr>
+      <tr><td><code>npm run exe</code></td><td>Genera el <b>único archivo</b> <code>release/Supply-Inventario-1.0.0.exe</code>.</td></tr>
+      <tr><td><code>npm run exe:folder</code></td><td>Genera la versión en carpeta (sin empaquetar en un solo archivo).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.3 Backend</h3>
+  <table>
+    <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run dev</code></td><td>Levanta la API en modo desarrollo (con recarga).</td></tr>
+      <tr><td><code>npm run build</code> / <code>npm start</code></td><td>Compila y ejecuta el servidor de producción.</td></tr>
+      <tr><td><code>npm test</code></td><td>Ejecuta las pruebas del backend (Vitest).</td></tr>
+      <tr><td><code>npm run prisma:generate</code> · <code>npm run db:push</code></td><td>Prepara el ORM y aplica el esquema a la base de datos.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.4 Sobre las pruebas</h3>
+  <p>La suite de escritorio (<code>npm run smoke</code>) abre el programa de verdad y comprueba, entre otras cosas: notificaciones, filtros del catálogo, centrado de ventanas, límites de venta por stock, generación de PDF, el <b>historial de inventario</b> (que el administrador lo vea y el resto no), los gráficos de finanzas, roles y permisos, el <b>manual de usuario</b> (visible solo para el administrador, con el PDF servido por la app y abierto con el visor del sistema), la <b>verificación del administrador</b> (clave incorrecta rechazada, cancelación sin perder el diálogo original, cambio aplicado y marcado en el historial, duplicar libre), el modo explicativo (activación y restauración), el <b>video del inicio de sesión</b> (en bucle y sin sonido, también justo después de cerrar sesión), la <b>tasa BCV del día con su aviso de actualización</b> y la <b>calculadora de USD a bolívares</b>, y que <b>la sesión se cierre al salir</b>. Al terminar, limpia los datos que usó.</p>
+</section>
+
+<!-- ===================== 10. FAQ ===================== -->
+<section class="section" id="s10">
+  <h2 class="sec"><span class="num">10</span>Preguntas frecuentes</h2>
+
+  <h4>¿Necesito internet para usarlo?</h4>
+  <p>No. Toda la operación funciona sin conexión. Solo se usa internet para descargar la tipografía y los logotipos de las marcas (si no hay conexión, la app sigue funcionando con una fuente y un icono alternativos).</p>
+
+  <h4>¿Dónde se guardan mis datos?</h4>
+  <p>En el propio equipo, dentro del almacenamiento local del programa (ver sección 7.7). No hay que configurar ningún servidor.</p>
+
+  <h4>¿Por qué me pide iniciar sesión cada vez que abro el programa?</h4>
+  <p>Es una medida de seguridad intencional: al cerrar la aplicación la sesión se borra. Tus datos permanecen; solo se cierra el acceso.</p>
+
+  <h4>¿Puedo tener varios usuarios?</h4>
+  <p>Sí. El administrador puede crear usuarios desde Configuración → Usuarios y roles y asignarles el rol <b>Vendedor</b> o <b>Almacenista</b>. El rol Administrador es exclusivo de la cuenta principal <code>admin@supply.com</code> y no se puede asignar a nadie más.</p>
+
+  <h4>¿Por qué me pide una contraseña al editar?</h4>
+  <p>Porque tu sesión es de <b>almacenista</b> y estás <b>modificando información ya registrada</b>: editar un repuesto, ajustar su stock, eliminarlo o cambiar una marca del catálogo. Esos cambios piden la <b>contraseña del administrador</b> cada vez. Crear repuestos, duplicarlos y agregar marcas o modelos no pide nada (ver sección 3.2).</p>
+
+  <h4>¿Cómo cambio el logo del programa?</h4>
+  <p>Se reemplaza <code>public/logo.jpg</code> (es la imagen que usan la barra lateral, el inicio de sesión y el instalador), se ejecuta <code>npm run icon</code> en la carpeta <code>desktop/</code> y luego <code>npm run exe</code> para regenerar el ejecutable con el nuevo icono.</p>
+
+  <h4>Al empaquetar aparece un error <code>EPERM … win-unpacked.tmp</code></h4>
+  <p>Ocurre cuando otra herramienta mantiene abierta la carpeta temporal del empaquetado (por ejemplo, el vigilante de archivos del servidor de desarrollo). En este proyecto ya se corrigió: la carpeta <code>desktop/</code> está excluida de la vigilancia de Vite. Si vuelve a pasar, cierra cualquier instancia del programa abierta y vuelve a ejecutar <code>npm run exe</code>.</p>
+
+  <h4>¿Cómo vuelvo todo a cero?</h4>
+  <p>Configuración → General → <b>Restablecer datos</b>. Borra únicamente la información del programa (claves <code>supply.</code>) y lo deja como recién instalado.</p>
+
+  <h4>Perdí la contraseña del administrador</h4>
+  <p>La cuenta principal (<code>admin@supply.com</code>) no se puede eliminar para no perder el acceso. Un Administrador puede restablecer contraseñas desde Configuración → Usuarios y roles.</p>
+</section>
+
+<!-- ===================== 11. GLOSARIO ===================== -->
+<section class="section" id="s11">
+  <h2 class="sec"><span class="num">11</span>Glosario</h2>
+  <table>
+    <thead><tr><th>Término</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td><b>SPA</b></td><td>Aplicación de una sola página: la interfaz no recarga el navegador al navegar.</td></tr>
+      <tr><td><b>API REST</b></td><td>Interfaz de programación que expone recursos por HTTP (GET, POST, etc.).</td></tr>
+      <tr><td><b>JWT</b></td><td>Token firmado que identifica al usuario en cada petición al servidor.</td></tr>
+      <tr><td><b>ORM</b></td><td>Capa que traduce objetos del código a tablas de base de datos (Prisma).</td></tr>
+      <tr><td><b>localStorage</b></td><td>Almacenamiento local del navegador; guarda datos como texto en el equipo.</td></tr>
+      <tr><td><b>CRUD</b></td><td>Las cuatro operaciones básicas: crear, leer, actualizar y borrar.</td></tr>
+      <tr><td><b>SKU</b></td><td>Código único que identifica un repuesto.</td></tr>
+      <tr><td><b>IVA</b></td><td>Impuesto al valor agregado aplicado a las ventas.</td></tr>
+      <tr><td><b>Electron</b></td><td>Tecnología que empaqueta una app web como programa de escritorio.</td></tr>
+      <tr><td><b>Vite</b></td><td>Herramienta de desarrollo y compilación del frontend.</td></tr>
+      <tr><td><b>Tailwind CSS</b></td><td>Framework de estilos basado en clases utilitarias.</td></tr>
+      <tr><td><b>Portable (.exe)</b></td><td>Programa que se ejecuta sin instalarse.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="end">
+    <b>Supply</b> · Sistema de Inventario y Ventas para Repuestos Automotrices · Versión 1.0.0<br />
+    Documento generado automáticamente · Proyecto Trayecto 3 · 16 de octubre de 2026
+  </p>
+</section>
+
+</body>
+</html>

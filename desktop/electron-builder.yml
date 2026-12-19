@@ -1,0 +1,25 @@
+appId: ve.supply.inventario
+productName: Supply Inventario
+directories:
+  output: release
+  buildResources: build
+# Se apunta electronDist a node_modules/electron/dist para que electron-builder
+# COPIE Electron en lugar de extraer el zip y renombrar el árbol completo: en este
+# equipo ese rename falla con EPERM (bloqueo sobre "locales"). No quitar.
+electronDist: node_modules/electron/dist
+# Icono del programa (barra de tareas, explorador, instalador): se genera desde
+# el logo del producto con `npm run icon` (scripts/make-icon.mjs).
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: Supply-Inventario-${version}.${ext}
+files:
+  - main.cjs
+  - package.json
+  - renderer/**
+  - build/icon.ico
+portable:
+  unicode: true

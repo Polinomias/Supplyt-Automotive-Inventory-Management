@@ -1,0 +1,332 @@
+// ───────────────────────────────────────────────────────────────
+//  Supply API — Esquema Prisma (PostgreSQL)
+//  Variante SQLite: prisma/schema.sqlite.prisma (mismos modelos).
+//  Diseñado portable: enums como String, JSON como String,
+//  sin atributos nativos (@db.*) para poder migrar entre motores.
+// ───────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Usuarios del sistema con rol (RBAC)
+model Usuario {
+  id           String   @id @default(cuid())
+  nombre       String
+  email        String   @unique
+  passwordHash String
+  rol          String   @default("VENDEDOR") // ADMINISTRADOR | VENDEDOR | ALMACENISTA
+  activo       Boolean  @default(true)
+  avatar       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens  RefreshToken[]
+  resetTokens    ResetToken[]
+  ventas         Venta[]                @relation("VentaUsuario")
+  ventasAnuladas Venta[]                @relation("VentaAnulada")
+  movimientos    MovimientoInventario[]
+  auditorias     Auditoria[]
+
+  @@map("usuarios")
+}
+
+/// Refresh tokens rotados (se guarda solo el hash)
+model RefreshToken {
+  id        String    @id @default(cuid())
+  usuarioId String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("refresh_tokens")
+}
+
+/// Tokens de recuperación de contraseña (flujo simulado)
+model ResetToken {
+  id        String    @id @default(cuid())
+  usuarioId String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("reset_tokens")
+}
+
+/// Sucursales (branch)
+model Sucursal {
+  id        String   @id @default(cuid())
+  nombre    String
+  direccion String
+  encargado String?
+  telefono  String?
+  activa    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stocks     ProductoSucursal[]
+  ventas     Venta[]
+  movOrigen  MovimientoInventario[] @relation("MovOrigen")
+  movDestino MovimientoInventario[] @relation("MovDestino")
+
+  @@map("sucursales")
+}
+
+/// Categorías de repuestos
+model Categoria {
+  id          String   @id @default(cuid())
+  nombre      String   @unique
+  descripcion String?
+  createdAt   DateTime @default(now())
+
+  productos Producto[]
+  impuestos ImpuestoCategoria[]
+
+  @@map("categorias")
+}
+
+/// Marcas (fabricante del repuesto y de vehículos)
+model Marca {
+  id        String   @id @default(cuid())
+  nombre    String   @unique
+  pais      String?
+  createdAt DateTime @default(now())
+
+  productos Producto[]
+  modelos   ModeloVehiculo[]
+
+  @@map("marcas")
+}
+
+/// Modelos de vehículo (para compatibilidad)
+model ModeloVehiculo {
+  id        String   @id @default(cuid())
+  marcaId   String
+  nombre    String
+  anioDesde Int?
+  anioHasta Int?
+  createdAt DateTime @default(now())
+
+  marca            Marca                   @relation(fields: [marcaId], references: [id], onDelete: Cascade)
+  compatibilidades ProductoCompatibilidad[]
+
+  @@unique([marcaId, nombre])
+  @@map("modelos_vehiculo")
+}
+
+/// Producto / repuesto
+model Producto {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  nombre      String
+  descripcion String?
+  categoriaId String
+  marcaId     String?
+  precioCosto Decimal  @default(0)
+  precioVenta Decimal  @default(0)
+  imagen      String?
+  stockMinimo Int      @default(0)
+  stockTotal  Int      @default(0)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoria        Categoria               @relation(fields: [categoriaId], references: [id])
+  marca            Marca?                  @relation(fields: [marcaId], references: [id])
+  stocks           ProductoSucursal[]
+  movimientos      MovimientoInventario[]
+  ventaDetalles    VentaDetalle[]
+  compatibilidades ProductoCompatibilidad[]
+
+  @@index([categoriaId])
+  @@index([marcaId])
+  @@map("productos")
+}
+
+/// Stock de un producto en una sucursal
+model ProductoSucursal {
+  id         String @id @default(cuid())
+  productoId String
+  sucursalId String
+  stock      Int    @default(0)
+
+  producto Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  sucursal Sucursal @relation(fields: [sucursalId], references: [id], onDelete: Cascade)
+
+  @@unique([productoId, sucursalId])
+  @@map("producto_sucursal")
+}
+
+/// Compatibilidad producto ↔ modelo de vehículo
+model ProductoCompatibilidad {
+  id         String @id @default(cuid())
+  productoId String
+  modeloId   String
+
+  producto Producto       @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  modelo   ModeloVehiculo @relation(fields: [modeloId], references: [id], onDelete: Cascade)
+
+  @@unique([productoId, modeloId])
+  @@map("producto_compatibilidad")
+}
+
+/// Movimientos de inventario (entrada, salida, ajuste, transferencia)
+model MovimientoInventario {
+  id                String   @id @default(cuid())
+  productoId        String
+  tipo              String // ENTRADA | SALIDA | AJUSTE | TRANSFERENCIA
+  cantidad          Int
+  motivo            String?
+  referencia        String?
+  sucursalOrigenId  String?
+  sucursalDestinoId String?
+  usuarioId         String
+  createdAt         DateTime @default(now())
+
+  producto        Producto  @relation(fields: [productoId], references: [id])
+  sucursalOrigen  Sucursal? @relation("MovOrigen", fields: [sucursalOrigenId], references: [id])
+  sucursalDestino Sucursal? @relation("MovDestino", fields: [sucursalDestinoId], references: [id])
+  usuario         Usuario   @relation(fields: [usuarioId], references: [id])
+
+  @@index([productoId])
+  @@index([createdAt])
+  @@map("movimientos_inventario")
+}
+
+/// Venta (cabecera)
+model Venta {
+  id              String    @id @default(cuid())
+  folio           String    @unique
+  fecha           DateTime  @default(now())
+  cliente         String    @default("Cliente mostrador")
+  sucursalId      String
+  usuarioId       String
+  metodoPagoId    String
+  moneda          String    @default("USD") // USD | BS
+  tasaCambio      Decimal   @default(1)
+  subtotal        Decimal   @default(0)
+  descuento       Decimal   @default(0)
+  impuesto        Decimal   @default(0)
+  total           Decimal   @default(0)
+  estado          String    @default("COMPLETADA") // COMPLETADA | PENDIENTE | ANULADA
+  motivoAnulacion String?
+  anuladaAt       DateTime?
+  anuladaPorId    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sucursal   Sucursal   @relation(fields: [sucursalId], references: [id])
+  usuario    Usuario    @relation("VentaUsuario", fields: [usuarioId], references: [id])
+  anuladaPor Usuario?   @relation("VentaAnulada", fields: [anuladaPorId], references: [id])
+  metodoPago MetodoPago @relation(fields: [metodoPagoId], references: [id])
+  detalles   VentaDetalle[]
+
+  @@index([fecha])
+  @@index([sucursalId])
+  @@map("ventas")
+}
+
+/// Detalle (línea) de una venta. Guarda snapshots para histórico inmutable.
+model VentaDetalle {
+  id             String  @id @default(cuid())
+  ventaId        String
+  productoId     String
+  nombreSnapshot String
+  cantidad       Int
+  precioUnitario Decimal
+  descuento      Decimal @default(0)
+  impuesto       Decimal @default(0)
+  total          Decimal
+
+  venta    Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@index([productoId])
+  @@map("venta_detalles")
+}
+
+/// Impuestos configurables
+model Impuesto {
+  id         String   @id @default(cuid())
+  nombre     String
+  porcentaje Decimal
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  categorias ImpuestoCategoria[]
+
+  @@map("impuestos")
+}
+
+/// Relación impuesto ↔ categoría
+model ImpuestoCategoria {
+  id          String @id @default(cuid())
+  impuestoId  String
+  categoriaId String
+
+  impuesto  Impuesto  @relation(fields: [impuestoId], references: [id], onDelete: Cascade)
+  categoria Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+
+  @@unique([impuestoId, categoriaId])
+  @@map("impuesto_categoria")
+}
+
+/// Métodos de pago
+model MetodoPago {
+  id        String   @id @default(cuid())
+  nombre    String   @unique
+  moneda    String   @default("USD") // USD | BS
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  ventas Venta[]
+
+  @@map("metodos_pago")
+}
+
+/// Configuración general (registro único)
+model Configuracion {
+  id                String   @id @default("singleton")
+  empresaNombre     String   @default("Supply")
+  rif               String?
+  direccion         String?
+  telefono          String?
+  monedaBase        String   @default("USD")
+  tasaCambio        Decimal  @default(1)
+  umbralStockMinimo Int      @default(10)
+  updatedAt         DateTime @updatedAt
+
+  @@map("configuracion")
+}
+
+/// Auditoría de acciones importantes
+model Auditoria {
+  id           String   @id @default(cuid())
+  usuarioId    String?
+  accion       String // CREAR | ACTUALIZAR | ELIMINAR | ANULAR | LOGIN ...
+  entidad      String // Producto | Venta | ...
+  entidadId    String?
+  datosAntes   String?
+  datosDespues String?
+  ip           String?
+  createdAt    DateTime @default(now())
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([entidad, entidadId])
+  @@index([createdAt])
+  @@map("auditoria")
+}

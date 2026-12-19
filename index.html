@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="<!-- figma:lang -->">
+  <head>
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><!-- figma:title --></title>
+    <style>
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8fafc;
+        color: #0f172a;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        transition: opacity 280ms ease-out;
+      }
+      html.dark #app-splash { background-color: #0a0a0a; color: #e5e5e5; }
+      .app-splash__inner { display: flex; flex-direction: column; align-items: center; }
+      .app-splash__logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        color: #fff;
+        font-size: 30px;
+        font-weight: 800;
+        box-shadow: 0 14px 34px -12px rgba(2, 132, 199, 0.65);
+        overflow: hidden;
+      }
+      .app-splash__logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .app-splash__name {
+        margin: 14px 0 0;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .app-splash__track {
+        width: 180px;
+        height: 4px;
+        margin-top: 18px;
+        border-radius: 999px;
+        background-color: #e2e8f0;
+        overflow: hidden;
+      }
+      html.dark .app-splash__track { background-color: #1c1c22; }
+      .app-splash__bar {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #0284c7);
+        animation: app-splash-fill 700ms linear forwards;
+      }
+      #app-splash.app-splash--hidden { opacity: 0; pointer-events: none; }
+      @keyframes app-splash-fill { from { width: 0; } to { width: 100%; } }
+      @media (prefers-reduced-motion: reduce) {
+        .app-splash__bar { animation: none; width: 100%; }
+        #app-splash { transition: none; }
+      }
+    </style>
+    <!-- figma:head-end -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body>
+    <!-- figma:body-start -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("supply_theme") === "dark") {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div id="app-splash" role="status" aria-live="polite" aria-label="Cargando Supply">
+      <div class="app-splash__inner">
+        <div class="app-splash__logo"><img src="/logo.jpg" alt="Logo de Supply" /></div>
+        <p class="app-splash__name">Supply</p>
+        <div class="app-splash__track"><span class="app-splash__bar"></span></div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
+  </body>
+</html>

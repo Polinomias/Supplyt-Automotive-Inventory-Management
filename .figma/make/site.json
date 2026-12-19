@@ -1,0 +1,13 @@
+{
+  "description": "Manage automotive spare parts inventory and sales efficiently with a user-friendly dashboard, real-time analytics, and streamlined transaction processes.",
+  "icons": {
+    "icon": "/favicon.png"
+  },
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
